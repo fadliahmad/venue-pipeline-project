@@ -43,8 +43,8 @@ alerts/      what was held or flagged, and why
 | `rpt_` | Gold | Built for one report: the reconciliation with finance |
 | `meta_` | Gold | About the data itself: how far it reaches, per venue and overall |
 
-There is no `dim_` table: the only dimension is the six venues, which every gold table joins to
-through silver `std_venues`.
+There is no `dim_` table: the only dimension is the six venues, and silver `std_venues` already
+holds them. The gold models that need venue details (statements, data checks, freshness) join to it.
 
 ## Data model
 
@@ -404,9 +404,41 @@ outbox/ statements/ alerts/   outputs of one run
 ## Still to do
 
 - Confirm the V01 reconciliation with finance.
-- AI use section (below).
 - In production: send alerts to Slack/e-mail instead of files, and send reports by e-mail from `outbox/`.
 
 ## AI use
 
-*TODO: write in your own words.*
+**Tool:** Claude Code, for setup, code, SQL, documentation and the deck draft.
+
+My background is data analysis, extended into analytics engineering, so the initial setup and
+ingestion were the hardest parts for me. That is where AI helped most. I kept the decisions that
+need business context, and I checked every number myself.
+
+| Part | AI helped with | My decisions and review |
+|---|---|---|
+| Initial setup | Docker Compose, Airflow 3, Neon to BigQuery ingestion | Checked the flow and ran it until it succeeded |
+| Orchestration | Wrote the DAGs and the Asset | Separated ingestion, the dbt run and the reports; one DAG per venue at 07:00 local time |
+| dbt | Initial setup, SQL checks to catch errors | Data model, SQL logic, naming, business rules, and what is held versus alerted |
+| Metabase | Docker setup and the dashboard script | Which metrics and charts, and the review |
+| Documentation | README, diagrams and deck draft | Narrative and final review |
+
+**How I checked the output.** I did not take a number from the AI on trust. Each one goes through
+the checks in [How I know the numbers are right](#how-i-know-the-numbers-are-right): an independent
+recomputation from the source, finance's control totals, dbt tests and unit tests.
+
+**Where AI got it wrong, and how I noticed:**
+
+- **Fixed `utc_offset`.** The AI turned timestamps into local dates with `venues.utc_offset`. With
+  that, the October fees for Bondi Terrace, Amathus Bay Club and Pacific Cove Club did not match
+  finance. Sydney, Nicosia and Los Angeles changed offset during October, so the fixed number put
+  payments near midnight on the wrong day and in the wrong month. I switched every date to the
+  venue's IANA time zone, and all three matched.
+- **Duplicate payments.** The AI's fee model counted every payment row, so Pacific Cove's
+  4 duplicated October payments (USD 985 of charges) were billed twice and its fee was above
+  finance's. Grouping by `payment_id` found the duplicates. They are now counted once, and the
+  check `duplicate_payment_rows` raises an alert.
+
+**What I take from it.** AI can generate a pipeline quickly, including the parts I found hardest.
+That makes the human in the loop more important, not less: here, both mistakes were caught only by
+knowing what finance's numbers should be. The most valuable skill is moving toward understanding
+the business and its context.
