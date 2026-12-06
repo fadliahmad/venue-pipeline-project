@@ -1,0 +1,29 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "_reconciliation",
+  "outcome": "3 of 6 venues match finance",
+  "alerts": [
+    {
+      "check_name": "finance_reconciliation",
+      "severity": "alert",
+      "detail": "ours 111997925 IDR, finance 124913125 IDR, difference 12915200 (differs)",
+      "venue_id": "V01",
+      "entity_id": null
+    },
+    {
+      "check_name": "finance_reconciliation",
+      "severity": "alert",
+      "detail": "ours 963951 LKR, finance 989421 LKR, difference 25470 (differs)",
+      "venue_id": "V02",
+      "entity_id": null
+    },
+    {
+      "check_name": "finance_reconciliation",
+      "severity": "alert",
+      "detail": "ours 374634.43 THB, finance 374634.42 THB, difference -0.01 (differs)",
+      "venue_id": "V03",
+      "entity_id": null
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+/* Clubtech brand styles shared by every page. Tokens from clubtechglobal.com css/styles.css. */
+:root {
+  --navy: #020617; --white: #fff; --paper: #fcfcfc; --mint: #5dfec2; --lime: #d8fa7a;
+  --indigo: #415ee2; --peri: #7a8ce9; --lav: #cacdfc; --heading: #0f172a; --body: #334155;
+  --muted: #475569; --line: #d6daea;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--body);
+  font: 500 16px/1.5 "Albert Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+header { background: var(--navy); color: var(--white); padding: 28px 0 72px; }
+.logo svg { height: 26px; width: auto; display: block; }
+.eyebrow {
+  display: inline-block; margin: 36px 0 18px; padding: 6px 14px; border-radius: 999px;
+  background: var(--lime); color: var(--navy); font-weight: 700; font-size: 13px;
+}
+h1 {
+  margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: .96; letter-spacing: -.05em;
+  font-weight: 800; color: var(--white);
+}
+.date { margin: 14px 0 0; color: var(--lav); font-size: 17px; }
+.date strong { color: var(--white); font-weight: 700; }
+
+main { padding: 0 0 8px; margin-top: -40px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px;
+  position: relative; overflow: hidden;
+}
+.kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
+.kpi .label { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.kpi .value {
+  margin: 6px 0 4px; color: var(--heading); font-weight: 800; letter-spacing: -.04em;
+  font-size: clamp(30px, 6vw, 40px); line-height: 1.05; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kpi .value .ccy { font-size: .5em; letter-spacing: 0; color: var(--muted); font-weight: 700; margin-right: 4px; }
+.kpi .hint { margin: 0; color: var(--muted); font-size: 13px; }
+
+.notes {
+  margin: 16px 0 0; padding: 20px 22px; border-radius: 24px;
+  background: linear-gradient(165deg, #f4f5ff, var(--lav));
+}
+.notes h2 { margin: 0 0 10px; color: var(--heading); font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 6px 0; color: var(--heading); }
+
+footer { padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: 1fr; }
+}

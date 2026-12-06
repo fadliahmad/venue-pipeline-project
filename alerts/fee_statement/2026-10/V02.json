@@ -1,0 +1,15 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "V02",
+  "outcome": "ISSUED with 1 alert(s)",
+  "alerts": [
+    {
+      "check_name": "pending_payments",
+      "severity": "alert",
+      "detail": "8 pending charge(s) totalling 379500 LKR are not in the fee; if they are paid later, this statement is too low",
+      "venue_id": "V02",
+      "entity_id": null
+    }
+  ]
+}

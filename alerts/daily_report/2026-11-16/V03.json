@@ -1,0 +1,22 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "V03",
+  "outcome": "HELD: report not written",
+  "alerts": [
+    {
+      "check_name": "venue_feed_stopped",
+      "severity": "hold",
+      "detail": "no booking or payment activity since 2026-11-14 13:42 UTC, while data for other venues reaches 2026-11-17 18:00 UTC; a report of zeros would be wrong. Check the venue's feed",
+      "venue_id": "V03",
+      "entity_id": null
+    },
+    {
+      "check_name": "visit_outcome_missing",
+      "severity": "alert",
+      "detail": "13 booking(s) for this date are still confirmed after the day ended; not counted as visits",
+      "venue_id": "V03",
+      "entity_id": null
+    }
+  ]
+}

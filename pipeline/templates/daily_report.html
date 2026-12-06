@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$title</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&display=swap">
+<style>
+$brand_css
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo" aria-label="Clubtech">$logo</div>
+    <span class="eyebrow">Daily report</span>
+    <h1>$venue_name</h1>
+    <p class="date"><strong>$report_date</strong> &middot; $timezone</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section class="kpis">
+      <div class="kpi" style="--accent: var(--indigo)">
+        <p class="label">New bookings</p>
+        <p class="value">$new_bookings</p>
+        <p class="hint">Bookings made on this date</p>
+      </div>
+      <div class="kpi" style="--accent: var(--mint)">
+        <p class="label">Booked value</p>
+        <p class="value"><span class="ccy">$currency</span>$booked_value</p>
+        <p class="hint">Total amount of those new bookings</p>
+      </div>
+      <div class="kpi" style="--accent: var(--peri)">
+        <p class="label">Cancellations</p>
+        <p class="value">$cancellations</p>
+        <p class="hint">Bookings cancelled on this date</p>
+      </div>
+      <div class="kpi" style="--accent: var(--lime)">
+        <p class="label">Visits</p>
+        <p class="value">$visits</p>
+        <p class="hint">Bookings for this date that were completed</p>
+      </div>
+    </section>
+    $notes
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>All figures use $venue_name's local date ($timezone). Data as of $data_as_of UTC.</p>
+    <p>Sent by Clubtech every morning at 07:00 local time. Generated $generated_at UTC.</p>
+  </div>
+</footer>
+</body>
+</html>

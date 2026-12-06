@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kata Shore Club: fee statement 2026-10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&display=swap">
+<style>
+/* Clubtech brand styles shared by every page. Tokens from clubtechglobal.com css/styles.css. */
+:root {
+  --navy: #020617; --white: #fff; --paper: #fcfcfc; --mint: #5dfec2; --lime: #d8fa7a;
+  --indigo: #415ee2; --peri: #7a8ce9; --lav: #cacdfc; --heading: #0f172a; --body: #334155;
+  --muted: #475569; --line: #d6daea;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--body);
+  font: 500 16px/1.5 "Albert Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+header { background: var(--navy); color: var(--white); padding: 28px 0 72px; }
+.logo svg { height: 26px; width: auto; display: block; }
+.eyebrow {
+  display: inline-block; margin: 36px 0 18px; padding: 6px 14px; border-radius: 999px;
+  background: var(--lime); color: var(--navy); font-weight: 700; font-size: 13px;
+}
+h1 {
+  margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: .96; letter-spacing: -.05em;
+  font-weight: 800; color: var(--white);
+}
+.date { margin: 14px 0 0; color: var(--lav); font-size: 17px; }
+.date strong { color: var(--white); font-weight: 700; }
+
+main { padding: 0 0 8px; margin-top: -40px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px;
+  position: relative; overflow: hidden;
+}
+.kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
+.kpi .label { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.kpi .value {
+  margin: 6px 0 4px; color: var(--heading); font-weight: 800; letter-spacing: -.04em;
+  font-size: clamp(30px, 6vw, 40px); line-height: 1.05; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kpi .value .ccy { font-size: .5em; letter-spacing: 0; color: var(--muted); font-weight: 700; margin-right: 4px; }
+.kpi .hint { margin: 0; color: var(--muted); font-size: 13px; }
+
+.notes {
+  margin: 16px 0 0; padding: 20px 22px; border-radius: 24px;
+  background: linear-gradient(165deg, #f4f5ff, var(--lav));
+}
+.notes h2 { margin: 0 0 10px; color: var(--heading); font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 6px 0; color: var(--heading); }
+
+footer { padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: 1fr; }
+}
+
+
+/* Fee statement only */
+.due {
+  background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 24px 26px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px;
+  position: relative; overflow: hidden;
+}
+.due::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--mint); }
+.due .label { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.due .value {
+  margin: 4px 0 0; color: var(--heading); font-weight: 800; letter-spacing: -.05em; line-height: 1;
+  font-size: clamp(38px, 8vw, 60px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.due .value .ccy { font-size: .42em; letter-spacing: 0; color: var(--muted); font-weight: 700; margin-right: 6px; }
+.due .period {
+  margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--navy); color: var(--mint);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.kpis.three .value { font-size: clamp(18px, 2.9vw, 23px); overflow-wrap: normal; white-space: nowrap; }
+
+.card { margin-top: 16px; background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; }
+.card h2 { margin: 0 0 4px; color: var(--heading); font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.card .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+td { color: var(--heading); }
+td.num, th.num { text-align: right; }
+.rate { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #eef0ff; color: var(--indigo); font-weight: 700; }
+tr.total td { border-bottom: 0; font-weight: 800; padding-top: 14px; }
+
+@media (max-width: 560px) {
+  .kpis.three { grid-template-columns: 1fr; }
+  .kpis.three .value { font-size: 24px; }
+  .card { padding: 18px 14px; }
+  th, td { padding: 8px 5px; font-size: 14px; }
+  th { font-size: 11px; letter-spacing: .04em; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo" aria-label="Clubtech"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.59 -2.83 126.62 31.655" width="1200" height="300" fill="#fff">
+<path d="M4.52439 8.04193C3.39853 9.44925 2.78516 11.1978 2.78516 13.0001C2.78516 14.8024 3.39853 16.5509 4.52439 17.9583L5.01246 18.5684V7.43184L4.52439 8.04193Z"/>
+<path d="M9.59197 5.95333C6.80717 7.19102 5.01246 9.95264 5.01246 13.0001C5.01246 16.0476 6.80716 18.8092 9.59197 20.0469L10.0239 20.2388V5.76136L9.59197 5.95333Z"/>
+<path d="M18.3763 4.64771C13.7634 4.64771 10.0239 8.3872 10.0239 13.0001C10.0239 17.613 13.7634 21.3525 18.3763 21.3525V16.2865C16.5613 16.2865 15.0899 14.8151 15.0899 13.0001C15.0899 11.1851 16.5613 9.71369 18.3763 9.71369V4.64771Z"/>
+<path d="M21.9636 13.3999C21.9636 12.2563 22.159 11.214 22.5499 10.273C22.9552 9.31756 23.5053 8.49964 24.2002 7.81925C24.9095 7.12439 25.7275 6.58876 26.6539 6.21237C27.5949 5.83599 28.601 5.6478 29.6723 5.6478C31.1633 5.6478 32.5096 6.00247 33.7112 6.71181C34.9272 7.42115 35.8537 8.44174 36.4906 9.77357L34.3843 10.4901C34.0514 9.85319 33.6243 9.33927 33.1032 8.94841C32.582 8.55755 32.0319 8.27526 31.4529 8.10154C30.8738 7.92783 30.302 7.84097 29.7374 7.84097C28.753 7.84097 27.87 8.07259 27.0882 8.53584C26.3065 8.9846 25.6913 9.6288 25.2425 10.4684C24.8082 11.2936 24.5911 12.2707 24.5911 13.3999C24.5911 14.5146 24.8082 15.4917 25.2425 16.3314C25.6913 17.1565 26.3065 17.8007 27.0882 18.264C27.87 18.7272 28.753 18.9588 29.7374 18.9588C30.3165 18.9588 30.9028 18.872 31.4963 18.6983C32.1043 18.5101 32.6761 18.1916 33.2117 17.7428C33.7618 17.2796 34.2179 16.6643 34.5798 15.8971L36.6644 16.5702C35.9984 18.1337 35.0502 19.2918 33.8198 20.0446C32.5893 20.7829 31.2068 21.152 29.6723 21.152C28.601 21.152 27.5949 20.9638 26.6539 20.5874C25.7275 20.211 24.9095 19.6754 24.2002 18.9805C23.5053 18.2857 22.9552 17.4678 22.5499 16.5268C22.159 15.5714 21.9636 14.5291 21.9636 13.3999ZM37.4183 5.36551H39.872V21H37.4183V5.36551ZM50.2976 21H48.0392L47.8872 19.9143C47.5253 20.3051 47.091 20.6091 46.5844 20.8263C46.0777 21.0434 45.5421 21.152 44.9775 21.152C44.1234 21.152 43.3851 20.9783 42.7626 20.6309C42.1546 20.2689 41.6841 19.7478 41.3511 19.0674C41.0182 18.3725 40.8517 17.5184 40.8517 16.5051V10.1427H43.3055V16.1794C43.3055 17.0769 43.4864 17.7645 43.8483 18.2422C44.2102 18.7055 44.7676 18.9371 45.5203 18.9371C46.2442 18.9371 46.8087 18.7055 47.2141 18.2422C47.6339 17.7645 47.8438 17.0624 47.8438 16.1359V10.1427H50.2976V21ZM53.5888 11.7496C53.9363 11.2574 54.4285 10.8448 55.0654 10.5119C55.7024 10.1644 56.4552 9.99071 57.3237 9.99071C58.2792 9.99071 59.1188 10.2223 59.8426 10.6856C60.5665 11.1488 61.131 11.8003 61.5364 12.6399C61.9562 13.4795 62.1661 14.4567 62.1661 15.5714C62.1661 16.686 61.9562 17.6632 61.5364 18.5028C61.131 19.3425 60.5592 19.9939 59.8209 20.4571C59.0971 20.9204 58.2647 21.152 57.3237 21.152C56.4986 21.152 55.7965 21.0072 55.2174 20.7177C54.6384 20.4282 54.1679 20.0735 53.806 19.6537L53.6323 21H51.4174V5.36551H53.8711V11.8147L53.5888 11.7496ZM59.5386 15.5714C59.5386 14.5725 59.2708 13.7618 58.7352 13.1393C58.214 12.5168 57.5409 12.2056 56.7157 12.2056C56.1946 12.2056 55.7169 12.3359 55.2826 12.5965C54.8628 12.857 54.5226 13.2407 54.262 13.7473C54.0014 14.2395 53.8711 14.8475 53.8711 15.5714C53.8711 16.2952 54.0014 16.9104 54.262 17.4171C54.5226 17.9093 54.8628 18.2857 55.2826 18.5463C55.7169 18.8068 56.1946 18.9371 56.7157 18.9371C57.5409 18.9371 58.214 18.6259 58.7352 18.0034C59.2708 17.3809 59.5386 16.5702 59.5386 15.5714ZM62.9924 10.1427V7.10267H65.4896V10.1427H68.0302V12.2925H65.4896V17.1131C65.4896 17.7645 65.6127 18.2205 65.8588 18.4811C66.1049 18.7272 66.4233 18.8647 66.8142 18.8937C67.2195 18.9082 67.6249 18.8864 68.0302 18.8285V20.9131C67.4077 21.0434 66.7925 21.0796 66.1845 21.0217C65.5909 20.9783 65.0553 20.819 64.5776 20.544C64.0999 20.2545 63.7163 19.8347 63.4267 19.2845C63.1372 18.7344 62.9924 18.0106 62.9924 17.1131V12.2925H61.4724V10.1427H62.9924ZM73.2706 21.152C72.1848 21.152 71.2294 20.9131 70.4042 20.4354C69.5936 19.9577 68.9566 19.2918 68.4933 18.4377C68.0446 17.5836 67.8202 16.5992 67.8202 15.4845C67.8202 14.4277 68.0446 13.4868 68.4933 12.6616C68.9421 11.8364 69.5646 11.185 70.3608 10.7073C71.157 10.2296 72.0618 9.99071 73.0751 9.99071C74.1029 9.99071 75.0077 10.2151 75.7894 10.6639C76.5712 11.1126 77.1792 11.7424 77.6135 12.553C78.0622 13.3492 78.2866 14.2757 78.2866 15.3325C78.2866 15.5062 78.2794 15.6944 78.2649 15.8971C78.2504 16.0853 78.2287 16.2879 78.1998 16.5051H70.4694C70.5418 17.0118 70.701 17.4533 70.9471 17.8297C71.2077 18.1916 71.5334 18.4739 71.9242 18.6765C72.3151 18.8792 72.7639 18.9805 73.2706 18.9805C73.8786 18.9805 74.4214 18.8575 74.8991 18.6114C75.3913 18.3653 75.7315 18.0396 75.9197 17.6342L78.0695 18.3508C77.6352 19.2194 76.991 19.907 76.1369 20.4137C75.2828 20.9059 74.3273 21.152 73.2706 21.152ZM75.6157 14.5073C75.6012 14.0586 75.4782 13.6532 75.2466 13.2913C75.015 12.9294 74.711 12.6471 74.3346 12.4445C73.9582 12.2273 73.5384 12.1187 73.0751 12.1187C72.6698 12.1187 72.2862 12.2201 71.9242 12.4227C71.5623 12.6254 71.2511 12.9077 70.9905 13.2696C70.7444 13.617 70.5852 14.0296 70.5128 14.5073H75.6157ZM83.5529 21.152C82.5106 21.152 81.5914 20.9204 80.7952 20.4571C79.999 19.9794 79.3765 19.328 78.9277 18.5028C78.4934 17.6777 78.2763 16.715 78.2763 15.6148C78.2763 14.5001 78.5007 13.5229 78.9494 12.6833C79.3982 11.8437 80.0207 11.185 80.8169 10.7073C81.6276 10.2296 82.5613 9.99071 83.6181 9.99071C84.7327 9.99071 85.7244 10.2585 86.593 10.7942C87.4615 11.3153 88.084 12.0246 88.4604 12.9222L86.2238 13.6605C86.0356 13.2117 85.7099 12.857 85.2466 12.5965C84.7979 12.3214 84.284 12.1839 83.7049 12.1839C83.1259 12.1839 82.6264 12.3286 82.2066 12.6182C81.7868 12.8932 81.4611 13.2841 81.2295 13.7908C81.0123 14.2974 80.9037 14.8982 80.9037 15.5931C80.9037 16.6354 81.1571 17.4605 81.6637 18.0685C82.1704 18.6621 82.8653 18.9588 83.7483 18.9588C84.3129 18.9588 84.8196 18.8358 85.2684 18.5897C85.7171 18.3291 86.0646 17.9672 86.3107 17.504L88.5038 18.264C88.084 19.147 87.4253 19.8491 86.5278 20.3703C85.6447 20.8914 84.6531 21.152 83.5529 21.152ZM89.0642 5.36551H91.5179V11.1416C91.8654 10.7942 92.2924 10.5191 92.7991 10.3164C93.3058 10.0993 93.8703 9.99071 94.4928 9.99071C95.3035 9.99071 96.0128 10.1717 96.6208 10.5336C97.2433 10.881 97.7211 11.4022 98.054 12.097C98.4014 12.7774 98.5752 13.6315 98.5752 14.6593V21H96.0346V14.9851C96.0346 14.0731 95.8464 13.3854 95.47 12.9222C95.1081 12.4589 94.558 12.2273 93.8197 12.2273C93.0669 12.2273 92.4951 12.4662 92.1042 12.9439C91.7134 13.4216 91.5179 14.1165 91.5179 15.0285V21H89.0642V5.36551Z"/>
+</svg>
+</div>
+    <span class="eyebrow">Fee statement</span>
+    <h1>Kata Shore Club</h1>
+    <p class="date"><strong>October 2026</strong> &middot; Asia/Bangkok</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section class="due">
+      <div>
+        <p class="label">Fee due for October 2026</p>
+        <p class="value"><span class="ccy">THB</span>374,634.43</p>
+      </div>
+      <p class="period">Rate 5.5%</p>
+    </section>
+
+    <section class="kpis three">
+      <div class="kpi" style="--accent: var(--indigo)">
+        <p class="label">Paid charges</p>
+        <p class="value">7,414,600.00</p>
+        <p class="hint">545 payments</p>
+      </div>
+      <div class="kpi" style="--accent: var(--peri)">
+        <p class="label">Paid refunds</p>
+        <p class="value">603,065.00</p>
+        <p class="hint">50 refunds</p>
+      </div>
+      <div class="kpi" style="--accent: var(--lime)">
+        <p class="label">Net paid</p>
+        <p class="value">6,811,535.00</p>
+        <p class="hint">Charges minus refunds, in THB</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How your fee is calculated</h2>
+      <p class="sub">Each payment counts on the local date it was made, at the fee rate in effect that day.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Payments made</th><th>Fee rate</th><th class="num">Net paid</th><th class="num">Fee</th></tr></thead>
+          <tbody>
+            <tr><td>1–31 Oct</td><td><span class="rate">5.5%</span></td><td class="num">6,811,535.00</td><td class="num">374,634.42</td></tr>
+            <tr class="total"><td>Total</td><td></td><td class="num">6,811,535.00</td><td class="num">374,634.43</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin: 12px 0 0">The total fee is rounded once, to two decimals. Pending and void payments earn no fee.</p>
+    </section>
+    <section class="notes"><h2>Worth knowing</h2><ul><li>11 payment(s) totalling THB 141,900.00 were still pending and are not included. If they are completed, they count in October 2026 and we will send a corrected statement.</li></ul></section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>All amounts in THB. Months follow Kata Shore Club's local time (Asia/Bangkok). Data as of 2026-11-17 18:00 UTC.</p>
+    <p>Issued by Clubtech. Generated 2026-12-06 02:21 UTC.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: agg_venue_daily
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [venue_id, report_date]
+    columns:
+      - name: venue_id
+        data_tests: [not_null]
+      - name: report_date
+        data_tests: [not_null]
+  - name: fct_payment_fees
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+  - name: fct_fee_statements
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [venue_id, statement_month]
+    columns:
+      - name: fee_amount
+        data_tests: [not_null]
+  - name: dq_issues
+    columns:
+      - name: check_name
+        data_tests: [not_null]
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [hold, alert]
+      - name: applies_to
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [daily_report, fee_statement, all]
+  - name: meta_data_freshness
+    columns:
+      - name: data_as_of
+        data_tests: [not_null]
+  - name: meta_venue_freshness
+    columns:
+      - name: venue_id
+        data_tests: [unique, not_null]

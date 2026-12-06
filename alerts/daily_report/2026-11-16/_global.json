@@ -1,0 +1,29 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "_global",
+  "outcome": "No venue report affected",
+  "alerts": [
+    {
+      "check_name": "booking_unknown_venue",
+      "severity": "alert",
+      "detail": "venue_id is empty and is not in venues; left out of every report (1550000 IDR, made 2026-11-16 12:15:00+00 UTC)",
+      "venue_id": null,
+      "entity_id": "UNK-000001"
+    },
+    {
+      "check_name": "booking_unknown_venue",
+      "severity": "alert",
+      "detail": "venue_id V07 is not in venues; left out of every report (230 USD, made 2026-11-16 06:15:00+00 UTC)",
+      "venue_id": null,
+      "entity_id": "V07-000001"
+    },
+    {
+      "check_name": "booking_unknown_venue",
+      "severity": "alert",
+      "detail": "venue_id V07 is not in venues; left out of every report (240 USD, made 2026-11-16 09:15:00+00 UTC)",
+      "venue_id": null,
+      "entity_id": "V07-000002"
+    }
+  ]
+}

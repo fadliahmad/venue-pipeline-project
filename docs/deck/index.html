@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Venue pipeline take-home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&display=swap">
+<style>
+  /* Clubtech brand tokens (clubtechglobal.com css/styles.css), shared with pipeline/templates/brand.css */
+  :root {
+    --navy: #020617; --white: #fff; --paper: #fcfcfc; --mint: #5dfec2; --lime: #d8fa7a;
+    --indigo: #415ee2; --peri: #7a8ce9; --lav: #cacdfc; --heading: #0f172a; --body: #334155;
+    --muted: #475569; --line: #d6daea; --red: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b1020; }
+  body { font: 500 26px/1.45 "Albert Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--body); }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .86em; }
+
+  /* 1920x1080 slides, scaled to the window */
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: 1920px; height: 1080px; background: var(--paper); overflow: hidden;
+    padding: 96px 120px; display: none; transform-origin: center center;
+  }
+  .slide.on { display: block; }
+  .slide.dark { background: var(--navy); color: #cbd5e1; }
+
+  .eyebrow { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--lime); color: var(--navy);
+             font-weight: 700; font-size: 20px; margin-bottom: 28px; }
+  .eyebrow.mint { background: var(--mint); }
+  h1 { margin: 0; font-size: 96px; line-height: .95; letter-spacing: -.055em; font-weight: 800; color: var(--white); }
+  h2 { margin: 0 0 18px; font-size: 64px; line-height: 1; letter-spacing: -.05em; font-weight: 800; color: var(--heading); }
+  .dark h2 { color: var(--white); }
+  .lead { font-size: 30px; color: var(--muted); max-width: 1500px; margin: 0 0 44px; }
+  .dark .lead { color: var(--lav); }
+  h3 { margin: 0 0 10px; font-size: 30px; color: var(--heading); font-weight: 800; letter-spacing: -.02em; }
+  .dark h3 { color: var(--white); }
+  p { margin: 0 0 14px; }
+  ul { margin: 0; padding-left: 28px; } li { margin: 8px 0; }
+
+  .grid { display: grid; gap: 22px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 30px 34px; position: relative; overflow: hidden; }
+  .card.accent::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 7px; background: var(--a, var(--indigo)); }
+  .dark .card { background: #0f172a; border-color: #1e293b; }
+  .lavbox { border-radius: 24px; padding: 28px 34px; background: linear-gradient(165deg, #f4f5ff, var(--lav)); color: var(--heading); }
+  .kpi .v { font-size: 72px; font-weight: 800; letter-spacing: -.05em; color: var(--heading); line-height: 1; margin-bottom: 8px; }
+  .dark .kpi .v { color: var(--white); }
+  .kpi .l { font-size: 22px; color: var(--muted); font-weight: 600; }
+  .dark .kpi .l { color: var(--lav); }
+  .small { font-size: 21px; color: var(--muted); }
+  .pill { display: inline-block; padding: 3px 14px; border-radius: 999px; font-size: 19px; font-weight: 700; }
+  .hold { background: #fde2e2; color: #b42318; } .alert { background: #fff4cc; color: #8a6100; } .ok { background: #dcfce7; color: #166534; }
+  .mintpill { background: var(--navy); color: var(--mint); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 23px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 17px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--line); }
+  td { padding: 12px; border-bottom: 1px solid var(--line); color: var(--heading); }
+  td.n, th.n { text-align: right; }
+  table.tight td { padding: 7px 12px; } table.tight th { padding: 6px 12px; }
+  .shot { border-radius: 18px; border: 1px solid var(--line); width: 100%; display: block; }
+  .dark .shot { border-color: #1e293b; }
+
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 40px; display: flex; justify-content: space-between;
+          font-size: 17px; color: var(--muted); }
+  .dark .foot { color: #64748b; }
+  .logo svg { height: 34px; width: auto; display: block; }
+  .glow { position: absolute; width: 900px; height: 900px; right: -260px; top: -260px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(65,94,226,.35), rgba(2,6,23,0) 65%); }
+
+  .nav { position: fixed; bottom: 14px; right: 18px; color: #94a3b8; font: 600 14px "Albert Sans", sans-serif; }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: none; }
+    .deck { position: static; display: block; }
+    .slide { display: block !important; position: relative; transform: none !important; page-break-after: always; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1. Cover -->
+<section class="slide dark">
+  <div class="glow"></div>
+  <div class="logo" style="margin-bottom:150px">
+    <svg viewBox="-12.59 -2.83 126.62 31.655" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M4.52439 8.04193C3.39853 9.44925 2.78516 11.1978 2.78516 13.0001C2.78516 14.8024 3.39853 16.5509 4.52439 17.9583L5.01246 18.5684V7.43184L4.52439 8.04193Z"/><path d="M9.59197 5.95333C6.80717 7.19102 5.01246 9.95264 5.01246 13.0001C5.01246 16.0476 6.80716 18.8092 9.59197 20.0469L10.0239 20.2388V5.76136L9.59197 5.95333Z"/><path d="M18.3763 4.64771C13.7634 4.64771 10.0239 8.3872 10.0239 13.0001C10.0239 17.613 13.7634 21.3525 18.3763 21.3525V16.2865C16.5613 16.2865 15.0899 14.8151 15.0899 13.0001C15.0899 11.1851 16.5613 9.71369 18.3763 9.71369V4.64771Z"/><path d="M21.9636 13.3999C21.9636 12.2563 22.159 11.214 22.5499 10.273C22.9552 9.31756 23.5053 8.49964 24.2002 7.81925C24.9095 7.12439 25.7275 6.58876 26.6539 6.21237C27.5949 5.83599 28.601 5.6478 29.6723 5.6478C31.1633 5.6478 32.5096 6.00247 33.7112 6.71181C34.9272 7.42115 35.8537 8.44174 36.4906 9.77357L34.3843 10.4901C34.0514 9.85319 33.6243 9.33927 33.1032 8.94841C32.582 8.55755 32.0319 8.27526 31.4529 8.10154C30.8738 7.92783 30.302 7.84097 29.7374 7.84097C28.753 7.84097 27.87 8.07259 27.0882 8.53584C26.3065 8.9846 25.6913 9.6288 25.2425 10.4684C24.8082 11.2936 24.5911 12.2707 24.5911 13.3999C24.5911 14.5146 24.8082 15.4917 25.2425 16.3314C25.6913 17.1565 26.3065 17.8007 27.0882 18.264C27.87 18.7272 28.753 18.9588 29.7374 18.9588C30.3165 18.9588 30.9028 18.872 31.4963 18.6983C32.1043 18.5101 32.6761 18.1916 33.2117 17.7428C33.7618 17.2796 34.2179 16.6643 34.5798 15.8971L36.6644 16.5702C35.9984 18.1337 35.0502 19.2918 33.8198 20.0446C32.5893 20.7829 31.2068 21.152 29.6723 21.152C28.601 21.152 27.5949 20.9638 26.6539 20.5874C25.7275 20.211 24.9095 19.6754 24.2002 18.9805C23.5053 18.2857 22.9552 17.4678 22.5499 16.5268C22.159 15.5714 21.9636 14.5291 21.9636 13.3999ZM37.4183 5.36551H39.872V21H37.4183V5.36551ZM50.2976 21H48.0392L47.8872 19.9143C47.5253 20.3051 47.091 20.6091 46.5844 20.8263C46.0777 21.0434 45.5421 21.152 44.9775 21.152C44.1234 21.152 43.3851 20.9783 42.7626 20.6309C42.1546 20.2689 41.6841 19.7478 41.3511 19.0674C41.0182 18.3725 40.8517 17.5184 40.8517 16.5051V10.1427H43.3055V16.1794C43.3055 17.0769 43.4864 17.7645 43.8483 18.2422C44.2102 18.7055 44.7676 18.9371 45.5203 18.9371C46.2442 18.9371 46.8087 18.7055 47.2141 18.2422C47.6339 17.7645 47.8438 17.0624 47.8438 16.1359V10.1427H50.2976V21ZM53.5888 11.7496C53.9363 11.2574 54.4285 10.8448 55.0654 10.5119C55.7024 10.1644 56.4552 9.99071 57.3237 9.99071C58.2792 9.99071 59.1188 10.2223 59.8426 10.6856C60.5665 11.1488 61.131 11.8003 61.5364 12.6399C61.9562 13.4795 62.1661 14.4567 62.1661 15.5714C62.1661 16.686 61.9562 17.6632 61.5364 18.5028C61.131 19.3425 60.5592 19.9939 59.8209 20.4571C59.0971 20.9204 58.2647 21.152 57.3237 21.152C56.4986 21.152 55.7965 21.0072 55.2174 20.7177C54.6384 20.4282 54.1679 20.0735 53.806 19.6537L53.6323 21H51.4174V5.36551H53.8711V11.8147L53.5888 11.7496ZM59.5386 15.5714C59.5386 14.5725 59.2708 13.7618 58.7352 13.1393C58.214 12.5168 57.5409 12.2056 56.7157 12.2056C56.1946 12.2056 55.7169 12.3359 55.2826 12.5965C54.8628 12.857 54.5226 13.2407 54.262 13.7473C54.0014 14.2395 53.8711 14.8475 53.8711 15.5714C53.8711 16.2952 54.0014 16.9104 54.262 17.4171C54.5226 17.9093 54.8628 18.2857 55.2826 18.5463C55.7169 18.8068 56.1946 18.9371 56.7157 18.9371C57.5409 18.9371 58.214 18.6259 58.7352 18.0034C59.2708 17.3809 59.5386 16.5702 59.5386 15.5714ZM62.9924 10.1427V7.10267H65.4896V10.1427H68.0302V12.2925H65.4896V17.1131C65.4896 17.7645 65.6127 18.2205 65.8588 18.4811C66.1049 18.7272 66.4233 18.8647 66.8142 18.8937C67.2195 18.9082 67.6249 18.8864 68.0302 18.8285V20.9131C67.4077 21.0434 66.7925 21.0796 66.1845 21.0217C65.5909 20.9783 65.0553 20.819 64.5776 20.544C64.0999 20.2545 63.7163 19.8347 63.4267 19.2845C63.1372 18.7344 62.9924 18.0106 62.9924 17.1131V12.2925H61.4724V10.1427H62.9924ZM73.2706 21.152C72.1848 21.152 71.2294 20.9131 70.4042 20.4354C69.5936 19.9577 68.9566 19.2918 68.4933 18.4377C68.0446 17.5836 67.8202 16.5992 67.8202 15.4845C67.8202 14.4277 68.0446 13.4868 68.4933 12.6616C68.9421 11.8364 69.5646 11.185 70.3608 10.7073C71.157 10.2296 72.0618 9.99071 73.0751 9.99071C74.1029 9.99071 75.0077 10.2151 75.7894 10.6639C76.5712 11.1126 77.1792 11.7424 77.6135 12.553C78.0622 13.3492 78.2866 14.2757 78.2866 15.3325C78.2866 15.5062 78.2794 15.6944 78.2649 15.8971C78.2504 16.0853 78.2287 16.2879 78.1998 16.5051H70.4694C70.5418 17.0118 70.701 17.4533 70.9471 17.8297C71.2077 18.1916 71.5334 18.4739 71.9242 18.6765C72.3151 18.8792 72.7639 18.9805 73.2706 18.9805C73.8786 18.9805 74.4214 18.8575 74.8991 18.6114C75.3913 18.3653 75.7315 18.0396 75.9197 17.6342L78.0695 18.3508C77.6352 19.2194 76.991 19.907 76.1369 20.4137C75.2828 20.9059 74.3273 21.152 73.2706 21.152ZM75.6157 14.5073C75.6012 14.0586 75.4782 13.6532 75.2466 13.2913C75.015 12.9294 74.711 12.6471 74.3346 12.4445C73.9582 12.2273 73.5384 12.1187 73.0751 12.1187C72.6698 12.1187 72.2862 12.2201 71.9242 12.4227C71.5623 12.6254 71.2511 12.9077 70.9905 13.2696C70.7444 13.617 70.5852 14.0296 70.5128 14.5073H75.6157ZM83.5529 21.152C82.5106 21.152 81.5914 20.9204 80.7952 20.4571C79.999 19.9794 79.3765 19.328 78.9277 18.5028C78.4934 17.6777 78.2763 16.715 78.2763 15.6148C78.2763 14.5001 78.5007 13.5229 78.9494 12.6833C79.3982 11.8437 80.0207 11.185 80.8169 10.7073C81.6276 10.2296 82.5613 9.99071 83.6181 9.99071C84.7327 9.99071 85.7244 10.2585 86.593 10.7942C87.4615 11.3153 88.084 12.0246 88.4604 12.9222L86.2238 13.6605C86.0356 13.2117 85.7099 12.857 85.2466 12.5965C84.7979 12.3214 84.284 12.1839 83.7049 12.1839C83.1259 12.1839 82.6264 12.3286 82.2066 12.6182C81.7868 12.8932 81.4611 13.2841 81.2295 13.7908C81.0123 14.2974 80.9037 14.8982 80.9037 15.5931C80.9037 16.6354 81.1571 17.4605 81.6637 18.0685C82.1704 18.6621 82.8653 18.9588 83.7483 18.9588C84.3129 18.9588 84.8196 18.8358 85.2684 18.5897C85.7171 18.3291 86.0646 17.9672 86.3107 17.504L88.5038 18.264C88.084 19.147 87.4253 19.8491 86.5278 20.3703C85.6447 20.8914 84.6531 21.152 83.5529 21.152ZM89.0642 5.36551H91.5179V11.1416C91.8654 10.7942 92.2924 10.5191 92.7991 10.3164C93.3058 10.0993 93.8703 9.99071 94.4928 9.99071C95.3035 9.99071 96.0128 10.1717 96.6208 10.5336C97.2433 10.881 97.7211 11.4022 98.054 12.097C98.4014 12.7774 98.5752 13.6315 98.5752 14.6593V21H96.0346V14.9851C96.0346 14.0731 95.8464 13.3854 95.47 12.9222C95.1081 12.4589 94.558 12.2273 93.8197 12.2273C93.0669 12.2273 92.4951 12.4662 92.1042 12.9439C91.7134 13.4216 91.5179 14.1165 91.5179 15.0285V21H89.0642V5.36551Z"/></svg>
+  </div>
+  <span class="eyebrow">Analytics Engineer take-home</span>
+  <h1>Venue reports, billing<br>and analysis</h1>
+  <p class="lead" style="margin-top:36px">An end-to-end pipeline from the bookings database to daily venue reports and monthly fee
+     statements, with the checks that decide what gets sent, and an answer for Bondi Terrace.</p>
+  <div class="grid g4" style="margin-top:70px;max-width:1500px">
+    <div class="kpi"><div class="v">5 / 6</div><div class="l">daily reports sent, 1 held</div></div>
+    <div class="kpi"><div class="v">6</div><div class="l">October fee statements</div></div>
+    <div class="kpi"><div class="v">3 / 6</div><div class="l">match finance to the cent</div></div>
+    <div class="kpi"><div class="v">42</div><div class="l">dbt tests passing</div></div>
+  </div>
+</section>
+
+<!-- 2. The brief and what I built -->
+<section class="slide">
+  <span class="eyebrow">The brief</span>
+  <h2>Three parts, one pipeline</h2>
+  <p class="lead">Extract taken 17 November 2026, 18:00 UTC. Six venues, six currencies, six time zones.</p>
+  <div class="grid g3">
+    <div class="card accent" style="--a:var(--indigo)">
+      <h3>1. Pipeline</h3>
+      <p>Daily report per venue for 16 November, in each venue's local time, written to <span class="mono">outbox/</span>.</p>
+      <p>October fee statement per venue: rate × (paid charges − paid refunds), rate in effect on the local payment date.</p>
+    </div>
+    <div class="card accent" style="--a:var(--mint)">
+      <h3>2. Checks and reconciliation</h3>
+      <p>Checks inside the pipeline that either <b>hold</b> an output or raise an <b>alert</b>.</p>
+      <p>Every data problem found, and why our October fees differ from finance's control totals.</p>
+    </div>
+    <div class="card accent" style="--a:var(--peri)">
+      <h3>3. Analysis</h3>
+      <p>Bondi Terrace raised its minimum spend by 20% on 20 October. Did it pay off?</p>
+      <p>A half-page memo for the manager, with the SQL behind it.</p>
+    </div>
+  </div>
+  <div class="lavbox" style="margin-top:28px">
+    <b>Stack:</b> Neon (Postgres source) → BigQuery bronze / silver / gold → dbt → Python outputs, orchestrated by
+    Airflow 3 in Docker Compose. Metabase on top for a dashboard.
+  </div>
+  <div class="foot"><span>Venue pipeline take-home</span><span>2</span></div>
+</section>
+
+<!-- 3. Architecture -->
+<section class="slide">
+  <span class="eyebrow">Architecture</span>
+  <h2>From Neon to the venue's inbox</h2>
+  <img class="shot" src="../image/architecture.jpg" alt="Architecture diagram" style="margin-top:18px;max-height:760px;object-fit:contain">
+  <div class="foot"><span>Ingestion hourly → dbt on the Asset → reports on their own clocks</span><span>3</span></div>
+</section>
+
+<!-- 4. Layers -->
+<section class="slide">
+  <span class="eyebrow">Data model</span>
+  <h2>Bronze keeps the mess. Silver fixes it. Gold answers.</h2>
+  <p class="lead">Problems stay visible in bronze, so every fix is a line of SQL someone can read.</p>
+  <div class="grid g3">
+    <div class="card accent" style="--a:#b06a1d">
+      <h3>Bronze</h3>
+      <p>Full snapshot of the 4 source tables each run, read-only, duplicates and all.</p>
+      <p class="small">Refuses to load if a table loses more than 10% of its rows.</p>
+    </div>
+    <div class="card accent" style="--a:#5c6b7a">
+      <h3>Silver <span class="mono">std_*</span></h3>
+      <p>One row per booking and payment, statuses normalised, every timestamp turned into the venue's local date.</p>
+      <p class="small">Finance's control totals live here as a dbt seed.</p>
+    </div>
+    <div class="card accent" style="--a:#c9a227">
+      <h3>Gold</h3>
+      <p><span class="mono">agg_venue_daily</span>, <span class="mono">fct_*</span> fees and statements,
+         <span class="mono">dq_issues</span>, <span class="mono">rpt_fee_reconciliation</span>, <span class="mono">meta_*</span> freshness.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card"><h3>Time zones, not offsets</h3>
+      <p><span class="mono">venues.utc_offset</span> is one fixed number. Sydney, Nicosia and Los Angeles changed offset during
+         October, so every date uses the IANA time zone instead.</p></div>
+    <div class="card"><h3>Money never crosses currencies</h3>
+      <p>Each venue reports and is billed in its own currency. No model, report or chart adds IDR to AUD.</p></div>
+  </div>
+  <div class="foot"><span>dbt build: silver, then gold. Gold is not built if silver's tests fail.</span><span>4</span></div>
+</section>
+
+<!-- 5. Daily reports -->
+<section class="slide">
+  <span class="eyebrow">Part 1 · Daily reports</span>
+  <h2>07:00 in every venue's own time zone</h2>
+  <div class="grid" style="grid-template-columns: 1fr 760px; gap:44px; margin-top:24px">
+    <div>
+      <div class="card" style="margin-bottom:18px;padding:24px 30px">
+        <h3>One DAG per venue</h3>
+        <p><span class="mono">CronTriggerTimetable("0 7 * * *", timezone=venue_tz)</span> follows daylight saving and
+           Colombo's +05:30. An hourly UTC job would never fire at 07:00 in Colombo.</p>
+      </div>
+      <div class="card" style="margin-bottom:18px;padding:24px 30px">
+        <h3>Wait, then hold</h3>
+        <p>A sensor waits up to 2 hours for data that covers the whole local day. If it never arrives,
+           the report is held with an alert, never sent half-empty.</p>
+      </div>
+      <table class="tight" style="font-size:21px">
+        <tr><th>Metric</th><th>Rule</th></tr>
+        <tr><td>New bookings</td><td>made on the local date</td></tr>
+        <tr><td>Booked value</td><td>their amount, venue currency only</td></tr>
+        <tr><td>Cancellations</td><td>cancelled on the date (via <span class="mono">updated_at</span>)</td></tr>
+        <tr><td>Visits</td><td>booked for the date and completed</td></tr>
+      </table>
+    </div>
+    <img class="shot" src="../image/outputs/daily_report_v04.jpg" alt="Daily report for Bondi Terrace" style="max-height:700px;object-fit:cover;object-position:top">
+  </div>
+  <div class="foot"><span>16 November: V01, V02, V04, V05, V06 sent · V03 held</span><span>5</span></div>
+</section>
+
+<!-- 6. Fee statements -->
+<section class="slide">
+  <span class="eyebrow">Part 1 · Fee statements</span>
+  <h2>The rate on the day of each payment</h2>
+  <div class="grid" style="grid-template-columns: 760px 1fr; gap:44px; margin-top:30px">
+    <img class="shot" src="../image/outputs/fee_statement_v01.jpg" alt="October statement for Sundara Beach Club" style="max-height:700px;object-fit:cover;object-position:top">
+    <div>
+      <div class="card" style="margin-bottom:22px">
+        <h3>Fee = rate × (paid charges − paid refunds)</h3>
+        <p>Each payment counts in the month it was made, in the venue's local time, at the rate in effect that day.
+           Pending and void payments earn no fee.</p>
+      </div>
+      <div class="card accent" style="--a:var(--mint);margin-bottom:22px">
+        <h3>Sundara's rate cut, 15 October</h3>
+        <p>5% on IDR 1,145,642,500 and 4% on IDR 1,367,895,000:
+           <b>IDR 111,997,925.00</b>.</p>
+      </div>
+      <div class="card">
+        <h3>Rounded once</h3>
+        <p>To two decimals on the monthly total, half away from zero, so per-payment rounding can't drift.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Monthly DAG at 09:00 UTC on the 1st: the month is over in every venue by then</span><span>6</span></div>
+</section>
+
+<!-- 7. Checks -->
+<section class="slide">
+  <span class="eyebrow">Part 2 · Checks</span>
+  <h2>Hold what would be wrong. Alert on the rest.</h2>
+  <p class="lead">Every data check is a row in <span class="mono">gold.dq_issues</span>, scoped to a venue and a date or month.
+     A wrong report does more harm than a late one.</p>
+  <div class="grid g2">
+    <div class="card accent" style="--a:var(--red)">
+      <h3><span class="pill hold">hold</span>&nbsp; output not sent</h3>
+      <ul>
+        <li>Data doesn't reach the end of the local day or month</li>
+        <li>A venue's feed has stopped while others continue</li>
+        <li>Unknown booking status</li>
+        <li>Payment in another currency, or 0 or 2+ fee rates for its date</li>
+        <li>Same payment id with different contents</li>
+      </ul>
+    </div>
+    <div class="card accent" style="--a:#e8b100">
+      <h3><span class="pill alert">alert</span>&nbsp; sent, problem handled</h3>
+      <ul>
+        <li>Duplicate rows: kept the latest version, counted once</li>
+        <li>Booking in a foreign currency: out of booked value, noted on the report</li>
+        <li>Booking for an unknown venue: in no report</li>
+        <li>Pending payments, visits with no outcome</li>
+        <li>Fee differs from finance's control total</li>
+      </ul>
+    </div>
+  </div>
+  <div class="lavbox" style="margin-top:24px">dbt tests guard the modelling itself (keys, totals that must agree). If one fails,
+     gold isn't refreshed and reports are held as stale, not sent.</div>
+  <div class="foot"><span>Alerts written to alerts/ as Markdown and JSON, per job, period and venue</span><span>7</span></div>
+</section>
+
+<!-- 8. Data problems -->
+<section class="slide">
+  <span class="eyebrow">Part 2 · Data problems</span>
+  <h2>What the data got wrong</h2>
+  <table style="margin-top:20px">
+    <tr><th>Problem</th><th>How I found it</th><th>Decision</th></tr>
+    <tr><td><b>Kata Shore Club's data stops</b> on 14 Nov, 13:42 UTC</td><td>Its 16 Nov report was all zeros</td><td><span class="pill hold">hold</span> its daily report</td></tr>
+    <tr><td><b>9 bookings duplicated</b>, 3 as older and newer versions</td><td>Group by booking id</td><td>Keep latest <span class="mono">updated_at</span></td></tr>
+    <tr><td><b>4 payments duplicated</b> (USD 985 of charges)</td><td>Group by payment id</td><td>Count once</td></tr>
+    <tr><td><b>4 Bondi bookings in IDR</b>, paid in AUD</td><td>Booking vs venue currency</td><td>Out of booked value, noted</td></tr>
+    <tr><td><b>Fixed <span class="mono">utc_offset</span></b> wrong during daylight saving</td><td>Offset vs time zone per payment</td><td>Use the IANA time zone</td></tr>
+    <tr><td><b>Status casing</b>: <span class="mono">'Cancelled'</span>, <span class="mono">'cancelled '</span></td><td>Distinct raw values</td><td>Trim and lower-case</td></tr>
+    <tr><td><b>3 bookings for unknown venues</b> (V07, empty)</td><td>Join to venues</td><td>Out of every report, alert</td></tr>
+    <tr><td><b>190 venue-days</b> with visits never resolved</td><td>Past visits still confirmed</td><td>Not counted as visits, noted</td></tr>
+  </table>
+  <div class="foot"><span>Full list with counts in the README</span><span>8</span></div>
+</section>
+
+<!-- 9. Reconciliation -->
+<section class="slide">
+  <span class="eyebrow">Part 2 · Reconciliation</span>
+  <h2>Three match. Three have a reason.</h2>
+  <table style="margin-top:20px">
+    <tr><th>Venue</th><th class="n">Ours</th><th class="n">Finance</th><th class="n">Difference</th><th>Why</th></tr>
+    <tr><td>Sundara Beach Club</td><td class="n">IDR 111,997,925.00</td><td class="n">124,913,125.00</td><td class="n">+12,915,200</td><td>Rate change on 15 Oct: <b>open question</b></td></tr>
+    <tr><td>Lagoon House Mirissa</td><td class="n">LKR 963,951.00</td><td class="n">989,421.00</td><td class="n">+25,470</td><td>Exactly 6% of LKR 424,500 in <b>void</b> charges</td></tr>
+    <tr><td>Kata Shore Club</td><td class="n">THB 374,634.43</td><td class="n">374,634.42</td><td class="n">−0.01</td><td>Exact fee is …425: <b>rounding rule</b></td></tr>
+    <tr><td>Bondi Terrace</td><td class="n">AUD 10,511.11</td><td class="n">10,511.11</td><td class="n">0</td><td><span class="pill ok">match</span></td></tr>
+    <tr><td>Amathus Bay Club</td><td class="n">EUR 2,485.20</td><td class="n">2,485.20</td><td class="n">0</td><td><span class="pill ok">match</span></td></tr>
+    <tr><td>Pacific Cove Club</td><td class="n">USD 5,793.22</td><td class="n">5,793.22</td><td class="n">0</td><td><span class="pill ok">match</span></td></tr>
+  </table>
+  <div class="lavbox" style="margin-top:28px">
+    The three matches only happen with IANA time zones <i>and</i> deduplicated payments. With the fixed offset, or with
+    duplicates, Bondi, Amathus and Pacific Cove stop matching. Finance's figures confirm both calls.
+  </div>
+  <div class="foot"><span>Sundara: finance's figure is close to 5% for almost the whole month; no single cut-off date reproduces it</span><span>9</span></div>
+</section>
+
+<!-- 10. How I know -->
+<section class="slide dark">
+  <span class="eyebrow mint">Verification</span>
+  <h2>How I know the numbers are right</h2>
+  <div class="grid g2" style="margin-top:40px">
+    <div class="card"><h3>Recomputed independently</h3>
+      <p>A pytest reads the Neon source and recomputes October fees and the 16 Nov metrics in plain Python, sharing no SQL
+         with dbt. Both match gold exactly.</p></div>
+    <div class="card"><h3>Finance as an outside check</h3>
+      <p>3 of 6 venues match to the cent; each of the other 3 has a specific, sized explanation.</p></div>
+    <div class="card"><h3>42 dbt tests</h3>
+      <p>Unique keys, accepted values, and totals that must agree: every new booking counted once, statements equal
+         their payments.</p></div>
+    <div class="card"><h3>Same answer twice</h3>
+      <p>Airflow and the CLI produced byte-identical statements, reports and alerts. Unit tests cover day boundaries in
+         daylight saving and at +05:30.</p></div>
+  </div>
+  <div class="foot"><span>Venue pipeline take-home</span><span>10</span></div>
+</section>
+
+<!-- 11. Bondi -->
+<section class="slide">
+  <span class="eyebrow">Part 3 · Analysis</span>
+  <h2>Bondi's minimum spend: it paid off, partly</h2>
+  <p class="lead">4 weeks before vs 4 weeks after 20 October, by visit date. Other venues as a rough comparison.</p>
+  <div class="grid" style="grid-template-columns: 1.15fr 1fr; gap:40px">
+    <table>
+      <tr><th></th><th class="n">Before</th><th class="n">After</th><th class="n">Change</th></tr>
+      <tr><td>Bookings</td><td class="n">446</td><td class="n">451</td><td class="n">+1%</td></tr>
+      <tr><td>Avg booking value</td><td class="n">AUD 481</td><td class="n">AUD 550</td><td class="n">+14%</td></tr>
+      <tr><td>No-show rate</td><td class="n">13.5%</td><td class="n">6.0%</td><td class="n">−7.5 pts</td></tr>
+      <tr><td>Cancellation rate</td><td class="n">9.0%</td><td class="n">14.6%</td><td class="n">+5.6 pts</td></tr>
+      <tr><td>Revenue (net paid)</td><td class="n">AUD 186,970</td><td class="n">AUD 208,151</td><td class="n">+11%</td></tr>
+    </table>
+    <div>
+      <div class="card accent" style="--a:var(--mint);margin-bottom:18px"><h3>Spend rose by the full 20%</h3>
+        <p>Bookings made after the change average AUD 579. 42% of recent visits were booked at the old minimum.</p></div>
+      <div class="card accent" style="--a:var(--red);margin-bottom:18px"><h3>But bookings stalled</h3>
+        <p>Flat at Bondi while the other five venues grew 6–39%, and cancellations rose.</p></div>
+      <div class="lavbox"><b>Recommendation:</b> keep it, review in mid-December with a full summer month, and watch weekly
+        bookings and cancellations.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Changes in value, no-shows and cancellations are significant (|t|, |z| &gt; 2.6); causation is not proven</span><span>11</span></div>
+</section>
+
+<!-- 12. Dashboard -->
+<section class="slide">
+  <span class="eyebrow">Beyond the brief</span>
+  <h2>A dashboard on the same gold tables</h2>
+  <div class="grid g2" style="margin-top:28px">
+    <img class="shot" src="../image/metabase/dashboard_venue.jpg" alt="Metabase venue tab">
+    <img class="shot" src="../image/metabase/dashboard_all_venues.jpg" alt="Metabase all venues tab">
+  </div>
+  <p class="small" style="margin-top:22px">Metabase, built from code (<span class="mono">metabase/setup_dashboard.py</span>), reading
+     BigQuery with its own read-only key. Tabs: Venue, All venues, Billing, Data quality.</p>
+  <div class="foot"><span>Kata Shore Club shows as "Feed stopped: reports held" on the freshness table</span><span>12</span></div>
+</section>
+
+<!-- 13. Next -->
+<section class="slide dark">
+  <div class="glow"></div>
+  <span class="eyebrow mint">Next</span>
+  <h2>Open items and what I'd do next</h2>
+  <div class="grid g2" style="margin-top:40px">
+    <div class="card"><h3>Ask finance</h3>
+      <p>Which date did you switch Sundara to 4%? Do void charges belong in the fee? Which rounding rule should we share?</p></div>
+    <div class="card"><h3>Ask the venues</h3>
+      <p>Why did Kata Shore Club's data stop on 14 November? Which currency were Bondi's four IDR bookings meant to be in?</p></div>
+    <div class="card"><h3>Pipeline</h3>
+      <p>Send alerts to Slack and reports by e-mail; add a <span class="mono">cancelled_at</span> to the source; a
+         <span class="mono">dim_venues</span> so every output reads gold only.</p></div>
+    <div class="card"><h3>Bondi</h3>
+      <p>Repeat the analysis in mid-December with a full summer month, and ask guests who cancel why.</p></div>
+  </div>
+  <div class="foot"><span>Thank you</span><span>13</span></div>
+</section>
+
+</div>
+<div class="nav" id="nav"></div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    slides.forEach(el => el.style.transform = `scale(${s})`);
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle("on", k === i));
+    document.getElementById("nav").textContent = `${i + 1} / ${slides.length}  ·  ← →`;
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+  addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+  });
+  addEventListener("click", e => show(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  addEventListener("resize", fit);
+  fit(); show(i);
+</script>
+</body>
+</html>

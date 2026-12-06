@@ -1,0 +1,36 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "V04",
+  "outcome": "SENT with 4 alert(s): outbox/2026-11-16/V04.html",
+  "alerts": [
+    {
+      "check_name": "booking_currency_mismatch",
+      "severity": "alert",
+      "detail": "amount 1900000 IDR, but the venue reports in AUD; counted as a new booking, left out of booked value",
+      "venue_id": "V04",
+      "entity_id": "V04-001206"
+    },
+    {
+      "check_name": "booking_currency_mismatch",
+      "severity": "alert",
+      "detail": "amount 2550000 IDR, but the venue reports in AUD; counted as a new booking, left out of booked value",
+      "venue_id": "V04",
+      "entity_id": "V04-001213"
+    },
+    {
+      "check_name": "booking_currency_mismatch",
+      "severity": "alert",
+      "detail": "amount 1500000 IDR, but the venue reports in AUD; counted as a new booking, left out of booked value",
+      "venue_id": "V04",
+      "entity_id": "V04-001219"
+    },
+    {
+      "check_name": "booking_currency_mismatch",
+      "severity": "alert",
+      "detail": "amount 2700000 IDR, but the venue reports in AUD; counted as a new booking, left out of booked value",
+      "venue_id": "V04",
+      "entity_id": "V04-001220"
+    }
+  ]
+}

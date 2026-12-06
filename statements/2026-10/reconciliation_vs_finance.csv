@@ -1,0 +1,7 @@
+venue_id,statement_month,our_currency,finance_currency,our_fee,finance_fee,difference,reconciliation_status
+V01,2026-10,IDR,IDR,111997925,124913125,12915200,differs
+V02,2026-10,LKR,LKR,963951,989421,25470,differs
+V03,2026-10,THB,THB,374634.43,374634.42,-0.01,differs
+V04,2026-10,AUD,AUD,10511.11,10511.11,0,match
+V05,2026-10,EUR,EUR,2485.2,2485.2,0,match
+V06,2026-10,USD,USD,5793.22,5793.22,0,match

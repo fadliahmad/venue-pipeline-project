@@ -1,0 +1,22 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "V04",
+  "outcome": "ISSUED with 2 alert(s)",
+  "alerts": [
+    {
+      "check_name": "pending_payments",
+      "severity": "alert",
+      "detail": "6 pending charge(s) totalling 3305 AUD are not in the fee; if they are paid later, this statement is too low",
+      "venue_id": "V04",
+      "entity_id": null
+    },
+    {
+      "check_name": "utc_offset_differs",
+      "severity": "alert",
+      "detail": "venues.utc_offset says +11:00, but the real offset in 2026-10 was +11:00 and +10:00 (for part of the month); dates use the time zone Australia/Sydney",
+      "venue_id": "V04",
+      "entity_id": null
+    }
+  ]
+}

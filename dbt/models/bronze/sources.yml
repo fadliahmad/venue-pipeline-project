@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: "{{ env_var('BQ_DATASET_BRONZE') }}"
+    description: >
+      Full snapshots of the Neon source (schema clubtech_data), loaded by
+      pipeline/extract_load.py. Kept exactly as in the source, problems included.
+    tables:
+      - name: venues
+      - name: bookings
+      - name: payments
+      - name: fee_rates

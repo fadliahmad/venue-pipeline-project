@@ -1,0 +1,11 @@
+version: 2
+
+seeds:
+  - name: finance_control_totals
+    description: Finance's own October fee per venue, used only to reconcile our statements.
+    config:
+      column_types:
+        venue_id: string
+        month: string
+        fee_amount: numeric
+        currency: string

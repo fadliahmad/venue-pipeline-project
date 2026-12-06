@@ -1,0 +1,22 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "V05",
+  "outcome": "ISSUED with 2 alert(s)",
+  "alerts": [
+    {
+      "check_name": "pending_payments",
+      "severity": "alert",
+      "detail": "1 pending charge(s) totalling 385 EUR are not in the fee; if they are paid later, this statement is too low",
+      "venue_id": "V05",
+      "entity_id": null
+    },
+    {
+      "check_name": "utc_offset_differs",
+      "severity": "alert",
+      "detail": "venues.utc_offset says +02:00, but the real offset in 2026-10 was +03:00 and +02:00 (for part of the month); dates use the time zone Asia/Nicosia",
+      "venue_id": "V05",
+      "entity_id": null
+    }
+  ]
+}

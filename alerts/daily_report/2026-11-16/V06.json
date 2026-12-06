@@ -1,0 +1,15 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "V06",
+  "outcome": "SENT with 1 alert(s): outbox/2026-11-16/V06.html",
+  "alerts": [
+    {
+      "check_name": "visit_outcome_missing",
+      "severity": "alert",
+      "detail": "1 booking(s) for this date are still confirmed after the day ended; not counted as visits",
+      "venue_id": "V06",
+      "entity_id": null
+    }
+  ]
+}

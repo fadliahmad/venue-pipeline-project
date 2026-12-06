@@ -1,0 +1,64 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "V02",
+  "outcome": "SENT with 8 alert(s): outbox/2026-11-16/V02.html",
+  "alerts": [
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 rows with 2 different versions; used the latest (updated 2026-11-16 13:34:50+00, status cancelled)",
+      "venue_id": "V02",
+      "entity_id": "V02-000932"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 rows with 2 different versions; used the latest (updated 2026-11-16 13:52:48+00, status cancelled)",
+      "venue_id": "V02",
+      "entity_id": "V02-000935"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 rows with 2 different versions; used the latest (updated 2026-11-16 10:48:30+00, status cancelled)",
+      "venue_id": "V02",
+      "entity_id": "V02-000942"
+    },
+    {
+      "check_name": "nonstandard_booking_status",
+      "severity": "alert",
+      "detail": "status 'Cancelled' read as 'cancelled'",
+      "venue_id": "V02",
+      "entity_id": "V02-000625"
+    },
+    {
+      "check_name": "nonstandard_booking_status",
+      "severity": "alert",
+      "detail": "status 'cancelled ' read as 'cancelled'",
+      "venue_id": "V02",
+      "entity_id": "V02-000638"
+    },
+    {
+      "check_name": "nonstandard_booking_status",
+      "severity": "alert",
+      "detail": "status 'cancelled ' read as 'cancelled'",
+      "venue_id": "V02",
+      "entity_id": "V02-000869"
+    },
+    {
+      "check_name": "nonstandard_booking_status",
+      "severity": "alert",
+      "detail": "status 'Cancelled' read as 'cancelled'",
+      "venue_id": "V02",
+      "entity_id": "V02-000879"
+    },
+    {
+      "check_name": "visit_outcome_missing",
+      "severity": "alert",
+      "detail": "1 booking(s) for this date are still confirmed after the day ended; not counted as visits",
+      "venue_id": "V02",
+      "entity_id": null
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+venue_id,venue_name,month,currency,status,paid_charges,paid_refunds,net_paid,fee_amount
+V01,Sundara Beach Club,2026-10,IDR,issued,2783550000,270012500,2513537500,111997925.00
+V02,Lagoon House Mirissa,2026-10,LKR,issued,17620000,1554150,16065850,963951.00
+V03,Kata Shore Club,2026-10,THB,issued,7414600,603065,6811535,374634.43
+V04,Bondi Terrace,2026-10,AUD,issued,258115,24534.75,233580.25,10511.11
+V05,Amathus Bay Club,2026-10,EUR,issued,46540,5120,41420,2485.20
+V06,Pacific Cove Club,2026-10,USD,issued,164380,19549.5,144830.5,5793.22

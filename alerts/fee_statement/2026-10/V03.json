@@ -1,0 +1,15 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "V03",
+  "outcome": "ISSUED with 1 alert(s)",
+  "alerts": [
+    {
+      "check_name": "pending_payments",
+      "severity": "alert",
+      "detail": "11 pending charge(s) totalling 141900 THB are not in the fee; if they are paid later, this statement is too low",
+      "venue_id": "V03",
+      "entity_id": null
+    }
+  ]
+}

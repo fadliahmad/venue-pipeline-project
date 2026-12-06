@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$title</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700;800&display=swap">
+<style>
+$brand_css
+
+/* Fee statement only */
+.due {
+  background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 24px 26px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px;
+  position: relative; overflow: hidden;
+}
+.due::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--mint); }
+.due .label { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.due .value {
+  margin: 4px 0 0; color: var(--heading); font-weight: 800; letter-spacing: -.05em; line-height: 1;
+  font-size: clamp(38px, 8vw, 60px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.due .value .ccy { font-size: .42em; letter-spacing: 0; color: var(--muted); font-weight: 700; margin-right: 6px; }
+.due .period {
+  margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--navy); color: var(--mint);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.kpis.three .value { font-size: clamp(18px, 2.9vw, 23px); overflow-wrap: normal; white-space: nowrap; }
+
+.card { margin-top: 16px; background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; }
+.card h2 { margin: 0 0 4px; color: var(--heading); font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.card .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+td { color: var(--heading); }
+td.num, th.num { text-align: right; }
+.rate { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #eef0ff; color: var(--indigo); font-weight: 700; }
+tr.total td { border-bottom: 0; font-weight: 800; padding-top: 14px; }
+
+@media (max-width: 560px) {
+  .kpis.three { grid-template-columns: 1fr; }
+  .kpis.three .value { font-size: 24px; }
+  .card { padding: 18px 14px; }
+  th, td { padding: 8px 5px; font-size: 14px; }
+  th { font-size: 11px; letter-spacing: .04em; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo" aria-label="Clubtech">$logo</div>
+    <span class="eyebrow">Fee statement</span>
+    <h1>$venue_name</h1>
+    <p class="date"><strong>$month_name</strong> &middot; $timezone</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section class="due">
+      <div>
+        <p class="label">Fee due for $month_name</p>
+        <p class="value"><span class="ccy">$currency</span>$fee_amount</p>
+      </div>
+      <p class="period">$rate_summary</p>
+    </section>
+
+    <section class="kpis three">
+      <div class="kpi" style="--accent: var(--indigo)">
+        <p class="label">Paid charges</p>
+        <p class="value">$paid_charges</p>
+        <p class="hint">$charge_count payments</p>
+      </div>
+      <div class="kpi" style="--accent: var(--peri)">
+        <p class="label">Paid refunds</p>
+        <p class="value">$paid_refunds</p>
+        <p class="hint">$refund_count refunds</p>
+      </div>
+      <div class="kpi" style="--accent: var(--lime)">
+        <p class="label">Net paid</p>
+        <p class="value">$net_paid</p>
+        <p class="hint">Charges minus refunds, in $currency</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How your fee is calculated</h2>
+      <p class="sub">Each payment counts on the local date it was made, at the fee rate in effect that day.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Payments made</th><th>Fee rate</th><th class="num">Net paid</th><th class="num">Fee</th></tr></thead>
+          <tbody>
+            $line_rows
+            <tr class="total"><td>Total</td><td></td><td class="num">$net_paid</td><td class="num">$fee_amount</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin: 12px 0 0">The total fee is rounded once, to two decimals. Pending and void payments earn no fee.</p>
+    </section>
+    $notes
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>All amounts in $currency. Months follow $venue_name's local time ($timezone). Data as of $data_as_of UTC.</p>
+    <p>Issued by Clubtech. Generated $generated_at UTC.</p>
+  </div>
+</footer>
+</body>
+</html>

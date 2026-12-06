@@ -1,0 +1,35 @@
+# Take-home pack (brief and raw data)
+Takehome Test Pack/
+
+# Secrets
+secrets/*
+!secrets/.gitkeep
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# Airflow
+logs/
+
+# Temp files from atomic writes
+*.tmp
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+
+# Unredacted screenshots
+docs/image/_originals/

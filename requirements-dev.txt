@@ -1,0 +1,7 @@
+# Local runs and tests, outside Docker.
+-r requirements.txt
+psycopg2-binary
+dbt-core==1.12.6
+dbt-bigquery==1.12.5
+pytest
+pillow

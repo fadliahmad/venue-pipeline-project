@@ -1,0 +1,152 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1f2937; }
+  #c { position: relative; width: 2800px; height: 1290px; }
+  .abs { position: absolute; }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+  h1 { position: absolute; left: 60px; top: 30px; margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -.01em; }
+  .sub { left: 60px; top: 96px; font-size: 24px; color: #4b5563; }
+  .container { border: 2px solid #c9cde0; border-radius: 22px; background: #f6f7fb; }
+  .container .title { position: absolute; left: 32px; top: 24px; font-size: 27px; font-weight: 700; }
+  .container .meta { position: absolute; right: 32px; top: 30px; font-size: 21px; color: #4b5563; }
+  .dag { border: 2.5px solid #5b5bd6; border-radius: 18px; background: #eef0fc; }
+  .dag .name { position: absolute; left: 30px; top: 22px; font-size: 29px; font-weight: 700; }
+  .dag .sched { position: absolute; left: 30px; top: 66px; font-size: 21px; color: #4b5563; }
+  .card { border: 2.5px solid #5b5bd6; border-radius: 12px; background: #fff; text-align: center; padding: 20px 14px 0; }
+  .card .t { font-size: 26px; font-weight: 700; margin-bottom: 12px; }
+  .card .d { font-size: 20px; line-height: 1.55; color: #374151; }
+  .pill { border: 3px solid #5b5bd6; border-radius: 70px; background: #fff; text-align: center; padding-top: 22px; }
+  .pill .k { font-size: 20px; color: #4b5563; font-weight: 600; }
+  .pill .v { font-size: 21px; font-weight: 700; margin-top: 8px; }
+  .layer { border-radius: 14px; padding: 26px 30px; }
+  .layer .t { font-size: 31px; font-weight: 700; margin-bottom: 18px; }
+  .layer .d { font-size: 21px; line-height: 1.75; }
+  .neon { background: #e8f3ec; border: 2.5px solid #2e7d4f; }
+  .bronze { background: #faf0e4; border: 2.5px solid #b06a1d; }
+  .silver { background: #eef1f5; border: 2.5px solid #5c6b7a; }
+  .gold { background: #fdf6dc; border: 2.5px solid #c9a227; }
+  .out { background: #eef0fd; border: 2.5px solid #4f46e5; }
+  .lbl { font-size: 22px; font-weight: 700; background: #fff; padding: 2px 6px; }
+  .foot { left: 60px; top: 1225px; font-size: 22px; color: #4b5563; }
+  .lg { height: 40px; width: auto; vertical-align: -9px; margin-right: 12px; }
+  .lg.big { height: 46px; vertical-align: -11px; }
+  .tag { display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 999px; background: #eef0fc; color: #3f3fb8; font-size: 17px; font-weight: 600; }
+</style></head>
+<body><div id="c">
+  <h1>Architecture: venue reports and fee statements from Neon to BigQuery</h1>
+  <div class="abs sub">Solid arrows move data. Dashed arrows show orchestration.</div>
+
+  <!-- Airflow -->
+  <div class="abs container" style="left:60px;top:160px;width:2680px;height:500px">
+    <div class="title"><img class="lg big" src="logos/airflow.svg">Docker Compose: Airflow 3.3.2 with LocalExecutor</div>
+    <div class="meta">api-server · scheduler · dag-processor · Postgres metadata DB</div>
+  </div>
+
+  <div class="abs dag" style="left:100px;top:240px;width:700px;height:380px">
+    <div class="name mono">clubtech_ingestion_hourly</div>
+    <div class="sched">Schedule: @hourly · one active run · 2 retries</div>
+  </div>
+  <div class="abs card" style="left:130px;top:360px;width:300px;height:220px">
+    <div class="t mono">extract_load</div>
+    <div class="d">4 tasks, one per table<br>Full snapshot each run<br>Refuses a drop over 10%</div>
+  </div>
+  <div class="abs card" style="left:470px;top:360px;width:300px;height:220px">
+    <div class="t mono">bronze_ready</div>
+    <div class="d">Runs only if every<br>table loaded<br>Publishes the Asset</div>
+  </div>
+
+  <div class="abs pill" style="left:815px;top:410px;width:340px;height:120px">
+    <div class="k">Asset</div>
+    <div class="v mono">clubtech_bronze_ready</div>
+  </div>
+
+  <div class="abs dag" style="left:1170px;top:240px;width:700px;height:380px">
+    <div class="name mono"><img class="lg" src="logos/dbt.svg">clubtech_dbt</div>
+    <div class="sched">Runs on the Asset · one active run · 1 retry</div>
+  </div>
+  <div class="abs card" style="left:1200px;top:360px;width:300px;height:220px">
+    <div class="t mono">dbt_silver</div>
+    <div class="d">Finance seed, silver<br>models and their tests</div>
+    <div class="tag mono">→ clubtech_silver_ready</div>
+  </div>
+  <div class="abs card" style="left:1540px;top:360px;width:300px;height:220px">
+    <div class="t mono">dbt_gold</div>
+    <div class="d">Gold models, dq_issues,<br>cross-layer tests</div>
+    <div class="tag mono">→ clubtech_gold_ready</div>
+  </div>
+
+  <div class="abs dag" style="left:1910px;top:240px;width:790px;height:380px">
+    <div class="name">Report DAGs</div>
+    <div class="sched">Own schedules · read gold · hold or send</div>
+  </div>
+  <div class="abs card" style="left:1940px;top:360px;width:350px;height:220px">
+    <div class="t mono" style="font-size:22px">clubtech_daily_report<br>_v01 … _v06</div>
+    <div class="d">07:00 in each venue's<br>time zone · waits for<br>complete data</div>
+  </div>
+  <div class="abs card" style="left:2320px;top:360px;width:350px;height:220px">
+    <div class="t mono" style="font-size:22px">clubtech_fee<br>_statements</div>
+    <div class="d">09:00 UTC on the 1st<br>Previous month for<br>every venue</div>
+  </div>
+
+  <!-- Source -->
+  <div class="abs layer neon" style="left:60px;top:840px;width:520px;height:280px">
+    <div class="t"><img class="lg" src="logos/postgres.svg"><img class="lg" src="logos/neon.svg" style="height:34px;vertical-align:-6px">PostgreSQL (Neon)</div>
+    <div class="d">Schema <span class="mono">clubtech_data</span><br>4 tables: venues, bookings,<br>payments, fee_rates<br>Read-only session</div>
+  </div>
+
+  <!-- BigQuery -->
+  <div class="abs container" style="left:640px;top:740px;width:1490px;height:440px">
+    <div class="title"><img class="lg" src="logos/bigquery.svg">Google BigQuery</div>
+  </div>
+  <div class="abs layer bronze" style="left:680px;top:840px;width:420px;height:280px">
+    <div class="t">Bronze</div>
+    <div class="d">Raw copy, source names<br>Duplicates and errors kept<br>Adds <span class="mono">_extracted_at</span><br><span class="mono">bronze_clubtech</span></div>
+  </div>
+  <div class="abs layer silver" style="left:1150px;top:840px;width:420px;height:280px">
+    <div class="t">Silver</div>
+    <div class="d"><span class="mono">std_*</span> one row per entity<br>Statuses normalised<br>Local dates per venue<br>Finance seed</div>
+  </div>
+  <div class="abs layer gold" style="left:1620px;top:840px;width:470px;height:280px">
+    <div class="t">Gold</div>
+    <div class="d"><span class="mono">agg_venue_daily</span>, <span class="mono">fct_*</span> fees<br><span class="mono">dq_issues</span>: hold or alert<br><span class="mono">rpt_fee_reconciliation</span><br><span class="mono">meta_*</span> data freshness</div>
+  </div>
+
+  <!-- Outputs -->
+  <div class="abs layer out" style="left:2200px;top:840px;width:540px;height:280px">
+    <div class="t" style="display:flex;align-items:center;justify-content:space-between">Outputs<img src="logos/clubtech.svg" style="height:30px;width:auto"></div>
+    <div class="d"><span class="mono">outbox/</span> daily venue reports<br><span class="mono">statements/</span> fee statements, CSV<br><span class="mono">alerts/</span> held and flagged items<br>Clubtech-branded HTML</div>
+  </div>
+
+  <svg class="abs" style="left:0;top:0" width="2800" height="1290">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    </defs>
+    <g fill="none" stroke-width="3">
+      <!-- orchestration (dashed) -->
+      <path d="M430,470 L462,470" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M770,470 L807,470" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M1155,470 L1192,470" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M1500,470 L1532,470" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M1350,620 L1350,832" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M1690,620 L1690,832" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <path d="M2470,620 L2470,832" stroke="#4f46e5" stroke-dasharray="10 8" marker-end="url(#b)"/>
+      <!-- data (solid) -->
+      <path d="M320,840 L320,628" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M700,620 L700,700 L1000,700 L1000,832" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1100,980 L1142,980" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1570,980 L1612,980" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M2090,980 L2192,980" stroke="#4b5563" marker-end="url(#a)"/>
+    </g>
+  </svg>
+  <div class="abs lbl" style="left:340px;top:700px">Read-only snapshot<br>of 4 tables</div>
+  <div class="abs lbl" style="left:720px;top:708px;background:none">Load Parquet files</div>
+  <div class="abs lbl" style="left:1366px;top:690px">Build silver</div>
+  <div class="abs lbl" style="left:1706px;top:690px">Build gold</div>
+  <div class="abs lbl" style="left:2486px;top:690px">Write files</div>
+  <div class="abs lbl" style="left:2102px;top:940px;font-size:19px;background:none">Read</div>
+
+  <div class="abs foot">If ingestion fails, the Asset is not updated and clubtech_dbt does not run. If dbt fails, gold keeps the previous run, and reports are held until the data covers the day they report on.</div>
+</div></body></html>

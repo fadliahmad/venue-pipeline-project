@@ -1,0 +1,50 @@
+{
+  "job": "fee_statement",
+  "period": "2026-10",
+  "scope": "V06",
+  "outcome": "ISSUED with 6 alert(s)",
+  "alerts": [
+    {
+      "check_name": "duplicate_payment_rows",
+      "severity": "alert",
+      "detail": "2 identical rows of a paid charge of 575 USD; counted once",
+      "venue_id": "V06",
+      "entity_id": "P0003486"
+    },
+    {
+      "check_name": "duplicate_payment_rows",
+      "severity": "alert",
+      "detail": "2 identical rows of a paid charge of 50 USD; counted once",
+      "venue_id": "V06",
+      "entity_id": "P0003585"
+    },
+    {
+      "check_name": "duplicate_payment_rows",
+      "severity": "alert",
+      "detail": "2 identical rows of a paid charge of 305 USD; counted once",
+      "venue_id": "V06",
+      "entity_id": "P0004246"
+    },
+    {
+      "check_name": "duplicate_payment_rows",
+      "severity": "alert",
+      "detail": "2 identical rows of a paid charge of 55 USD; counted once",
+      "venue_id": "V06",
+      "entity_id": "P0005101"
+    },
+    {
+      "check_name": "pending_payments",
+      "severity": "alert",
+      "detail": "14 pending charge(s) totalling 5310 USD are not in the fee; if they are paid later, this statement is too low",
+      "venue_id": "V06",
+      "entity_id": null
+    },
+    {
+      "check_name": "utc_offset_differs",
+      "severity": "alert",
+      "detail": "venues.utc_offset says -08:00, but the real offset in 2026-10 was -07:00 (all month); dates use the time zone America/Los_Angeles",
+      "venue_id": "V06",
+      "entity_id": null
+    }
+  ]
+}

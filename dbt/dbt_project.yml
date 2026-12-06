@@ -1,0 +1,21 @@
+name: clubtech
+version: "1.0.0"
+profile: clubtech
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+models:
+  clubtech:
+    silver:
+      +schema: "{{ env_var('BQ_DATASET_SILVER') }}"
+      +materialized: table
+    gold:
+      +schema: "{{ env_var('BQ_DATASET_GOLD') }}"
+      +materialized: table
+
+seeds:
+  clubtech:
+    +schema: "{{ env_var('BQ_DATASET_SILVER') }}"

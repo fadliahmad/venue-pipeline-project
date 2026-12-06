@@ -1,0 +1,57 @@
+{
+  "job": "daily_report",
+  "period": "2026-11-16",
+  "scope": "V01",
+  "outcome": "SENT with 7 alert(s): outbox/2026-11-16/V01.html",
+  "alerts": [
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002145"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002146"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002152"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002159"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002165"
+    },
+    {
+      "check_name": "duplicate_booking_rows",
+      "severity": "alert",
+      "detail": "2 identical rows; counted once",
+      "venue_id": "V01",
+      "entity_id": "V01-002169"
+    },
+    {
+      "check_name": "visit_outcome_missing",
+      "severity": "alert",
+      "detail": "3 booking(s) for this date are still confirmed after the day ended; not counted as visits",
+      "venue_id": "V01",
+      "entity_id": null
+    }
+  ]
+}
